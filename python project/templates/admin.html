@@ -1,0 +1,79 @@
+{% extends "base.html" %}{% block title %}Admin panel{% endblock %}
+{% block content %}<section class="page-intro">
+    <div class="eyebrow">PLATFORM MANAGEMENT</div>
+    <h1>Admin panel</h1>
+    <p>Manage members and publish opportunities for the campus community.</p>
+</section>
+<section class="admin-section">
+    <h2>Add a competition or event</h2>
+    <form class="form-card wide" method="post"><label>Event title<input name="title" required
+                maxlength="150"></label><label>Description<textarea name="description" rows="3"
+                required></textarea></label>
+        <div class="form-row"><label>Date / deadline<input name="event_date"
+                    placeholder="e.g. 15 November 2026"></label><label>Registration URL<input type="url"
+                    name="registration_url" placeholder="https://…"></label></div><button class="button primary"
+            type="submit">Publish event</button>
+    </form>
+</section>
+<section class="admin-section">
+    <h2>Members <span class="count-pill">{{ users|length }}</span></h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Ideas</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>{% for user in users %}<tr>
+                    <td>{{ user.username }}</td>
+                    <td>{% if user.is_admin %}<span class="tag purple-tag">Admin</span>{% else %}<span
+                            class="tag">Student</span>{% endif %}</td>
+                    <td>{{ user.ideas|length }}</td>
+                    <td>{% if user.id != current_user.id %}<form method="post"
+                            action="{{ url_for('toggle_admin', user_id=user.id) }}"><button
+                                class="button ghost small-button" type="submit">{% if user.is_admin %}Remove admin{%
+                                else %}Make admin{% endif %}</button></form>{% else %}<small>Current account</small>{%
+                        endif %}</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+<section class="admin-section">
+    <h2>Ideas <span class="count-pill">{{ ideas|length }}</span></h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Idea</th>
+                    <th>Author</th>
+                    <th>Votes</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>{% for idea in ideas %}<tr>
+                    <td><a href="{{ url_for('idea_detail', idea_id=idea.id) }}">{{ idea.title }}</a></td>
+                    <td>{{ idea.author.username }}</td>
+                    <td>{{ idea.votes|length }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('delete_idea', idea_id=idea.id) }}"
+                            onsubmit="return confirm('Delete this idea?')"><button
+                                class="text-link danger-text">Delete</button></form>
+                    </td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+<section class="admin-section">
+    <h2>Published events <span class="count-pill">{{ events|length }}</span></h2>{% for event in events %}<div
+        class="admin-event">
+        <div><b>{{ event.title }}</b>
+            <p>{{ event.event_date }}</p>
+        </div>
+        <form method="post" action="{{ url_for('delete_event', event_id=event.id) }}"
+            onsubmit="return confirm('Delete this event?')"><button class="text-link danger-text">Delete ×</button>
+        </form>
+    </div>{% else %}<p class="muted">No events published yet.</p>{% endfor %}
+</section>{% endblock %}

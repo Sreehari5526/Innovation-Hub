@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Discover ideas{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> A campus full of possibilities</div>
+    <h1>Big ideas start<br>with <span class="gradient-text">one student.</span></h1>
+    <p class="hero-text">Discover ideas, find collaborators, and turn the things you imagine into projects that make a difference.</p>
+    <div class="hero-actions"><a class="button primary" href="{{ url_for('submit_idea') }}">Share an idea <span>↗</span></a><a class="button ghost" href="{{ url_for('projects') }}">Explore projects</a></div>
+  </div>
+  <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="idea-orb">✦</div><div class="floating-card card-top"><span class="mini-icon purple">✧</span><span><b>Think differently</b><small>Every idea has potential</small></span></div><div class="floating-card card-bottom"><span class="mini-icon green">↗</span><span><b>Build together</b><small>Find your next teammate</small></span></div></div>
+</section>
+<section class="stats-grid">
+  <div class="stat-card"><span class="stat-icon">✦</span><div><strong>{{ total_ideas }}</strong><small>Ideas shared</small></div></div>
+  <div class="stat-card"><span class="stat-icon">◎</span><div><strong>{{ total_users }}</strong><small>Student members</small></div></div>
+  <div class="stat-card"><span class="stat-icon">♡</span><div><strong>{{ total_votes }}</strong><small>Community votes</small></div></div>
+  <div class="stat-card"><span class="stat-icon">▧</span><div><strong>{{ total_projects }}</strong><small>Projects showcased</small></div></div>
+</section>
+<section class="section-heading">
+  <div><div class="eyebrow">THE COMMUNITY BOARD</div><h2>Ideas worth exploring</h2><p>Vote for promising ideas or leave a comment to help them grow.</p></div>
+  {% if current_user.is_authenticated %}<a class="button primary" href="{{ url_for('submit_idea') }}">＋ New idea</a>{% endif %}
+</section>
+<form class="filter-bar" method="get" action="{{ url_for('index') }}">
+  <label class="search-box"><span>⌕</span><input name="q" value="{{ query }}" placeholder="Search ideas, topics or colleges…"></label>
+  <select name="category"><option value="">All categories</option>{% for item in categories %}<option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+  <button class="button secondary" type="submit">Search</button>
+  {% if query or selected_category %}<a class="clear-link" href="{{ url_for('index') }}">Clear</a>{% endif %}
+</form>
+<div class="idea-grid">
+{% for idea in ideas %}
+  <article class="idea-card">
+    <div class="card-meta"><span class="tag">{{ idea.category }}</span><span class="date">{{ idea.created_at.strftime('%d %b %Y') if idea.created_at else '' }}</span></div>
+    <h3><a href="{{ url_for('idea_detail', idea_id=idea.id) }}">{{ idea.title }}</a></h3>
+    <p class="clamp">{{ idea.description }}</p>
+    <div class="idea-owner"><span class="avatar">{{ idea.author.username[:1]|upper }}</span><span><b>{{ idea.author.username }}</b><small>{{ idea.college_name or 'College community' }}</small></span></div>
+    <div class="card-actions">
+      <span class="vote-count">♡ {{ idea.votes|length }} votes</span>
+      <a class="text-link" href="{{ url_for('idea_detail', idea_id=idea.id) }}">Discuss ↗</a>
+      {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('vote', idea_id=idea.id) }}"><button class="icon-button" title="Vote for idea">↑</button></form>
+      <form method="post" action="{{ url_for('bookmark', idea_id=idea.id) }}"><button class="icon-button" title="Save idea">☆</button></form>
+      {% endif %}
+      {% if current_user.is_authenticated and (current_user.id == idea.user_id or current_user.is_admin) %}
+      <form method="post" action="{{ url_for('delete_idea', idea_id=idea.id) }}" onsubmit="return confirm('Delete this idea?')"><button class="icon-button danger" title="Delete idea">×</button></form>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <div class="empty-state"><div class="empty-icon">✦</div><h3>No ideas found yet</h3><p>Try another search, or be the first to share an idea with your campus.</p><a class="button primary" href="{{ url_for('submit_idea') }}">Share the first idea</a></div>
+{% endfor %}
+</div>
+{% endblock %}
